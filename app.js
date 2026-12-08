@@ -1,130 +1,224 @@
-const data = window.PORTFOLIO;
-const projectsRoot = document.querySelector("#projects");
+(() => {
+  "use strict";
 
-function createElement(tag, text = "", className = "") {
-  const element = document.createElement(tag);
-
-  if (text) element.textContent = text;
-  if (className) element.className = className;
-
-  return element;
-}
-
-function createProjectCard(project) {
-  const isFeatured = Boolean(project.featured || project.actual);
-  const card = createElement(
-    "article",
-    "",
-    `project${isFeatured ? " featured" : ""}`
-  );
-
-  const figure = createElement("figure");
-  const image = createElement("img");
-
-  image.src = project.image;
-  image.alt = project.imageAlt || `${project.title} project screenshot`;
-  image.loading = "lazy";
-  image.decoding = "async";
-
-  image.addEventListener("error", () => {
-    image.hidden = true;
-    figure.append(
-      createElement("div", "Project image could not be loaded.", "image-fallback")
-    );
-  });
-
-  figure.append(image);
-
-  const caption =
-    project.imageCaption ||
-    (project.actualScreenshot || project.actual
-      ? "ACTUAL PROJECT SCREENSHOT"
-      : "");
-
-  if (caption) {
-    figure.append(createElement("figcaption", caption));
+  const data = window.PORTFOLIO;
+  if (!data) {
+    console.error("Portfolio data was not found. Check that content.js loads before app.js.");
+    return;
   }
 
-  const copy = createElement("div", "", "project-copy");
-  copy.append(
-    createElement("span", project.label || "Project", "project-label"),
-    createElement("h3", project.title),
-    createElement("p", project.description)
-  );
+  const projectsRoot = document.querySelector("#projects");
+  const skillsRoot = document.querySelector("#skills-grid");
+  const certificatesRoot = document.querySelector("#certificates-grid");
+  const dialog = document.querySelector("#project-dialog");
+  const dialogContent = document.querySelector("#dialog-content");
 
-  const tags = createElement("div", "", "tags");
-  (project.tags || []).forEach(tag => {
-    tags.append(createElement("span", tag));
-  });
-  copy.append(tags);
+  const make = (tag, className, text) => {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined && text !== null) element.textContent = text;
+    return element;
+  };
 
-  const projectLinks = [
-    [project.githubUrl, "View source on GitHub ↗"],
-    [project.documentUrl, "View project brief ↗"],
-    [project.architectureUrl, "View system overview ↗"]
-  ].filter(([url]) => Boolean(url));
+  const addImage = (parent, src, alt, className = "") => {
+    const image = make("img", className);
+    image.src = src;
+    image.alt = alt || "Project image";
+    image.loading = "lazy";
+    image.decoding = "async";
+    image.addEventListener("error", () => {
+      image.hidden = true;
+      const fallback = make("div", "media-fallback", "Project image unavailable");
+      parent.append(fallback);
+    }, { once: true });
+    parent.append(image);
+    return image;
+  };
 
-  if (projectLinks.length) {
-    const actions = createElement("div", "", "project-actions");
+  const addExternalLink = (parent, url, label, className = "project-link") => {
+    if (!url) return;
+    const link = make("a", className, label);
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    parent.append(link);
+  };
 
-    projectLinks.forEach(([url, label]) => {
-      const link = createElement("a", label, "project-link");
-      link.href = url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      actions.append(link);
+  function createProjectCard(project) {
+    const card = make("article", `project-card${project.featured ? " project-card--featured" : ""}`);
+    const media = make("div", "project-media");
+    addImage(media, project.image, project.imageAlt, "project-image");
+    if (project.imageCaption) media.append(make("span", "image-caption", project.imageCaption));
+
+    const body = make("div", "project-body");
+    const topLine = make("div", "project-topline");
+    topLine.append(make("span", "project-category", project.category));
+    topLine.append(make("span", "project-index", String(data.projects.indexOf(project) + 1).padStart(2, "0")));
+    body.append(topLine);
+    body.append(make("p", "project-label", project.label));
+    body.append(make("h3", "project-title", project.title));
+    body.append(make("p", "project-description", project.description));
+
+    const tags = make("div", "project-tags");
+    (project.tags || []).forEach(tag => tags.append(make("span", "tag", tag)));
+    body.append(tags);
+
+    const actions = make("div", "project-actions");
+    const details = make("button", "project-details-button", "Explore project ↗");
+    details.type = "button";
+    details.addEventListener("click", () => openProject(project));
+    actions.append(details);
+    if (project.githubUrl) addExternalLink(actions, project.githubUrl, "Source code ↗", "project-source-link");
+    body.append(actions);
+
+    card.append(media, body);
+    return card;
+  }
+
+  function renderProjects(filter = "All") {
+    if (!projectsRoot) return;
+    projectsRoot.replaceChildren();
+    const visible = data.projects.filter(project => filter === "All" || project.category === filter);
+    visible.forEach(project => projectsRoot.append(createProjectCard(project)));
+    if (!visible.length) projectsRoot.append(make("p", "empty-state", "No projects in this category yet."));
+  }
+
+  function openProject(project) {
+    if (!dialog || !dialogContent) return;
+    dialogContent.replaceChildren();
+
+    const header = make("div", "dialog-heading");
+    header.append(make("p", "eyebrow", project.category));
+    header.append(make("h2", "dialog-title", project.title));
+    header.append(make("p", "dialog-label", project.label || "Project"));
+    dialogContent.append(header);
+
+    const gallery = make("div", "dialog-gallery");
+    const primaryFigure = make("figure", "dialog-figure");
+    addImage(primaryFigure, project.image, project.imageAlt, "dialog-image");
+    if (project.imageCaption) primaryFigure.append(make("figcaption", "image-caption-static", project.imageCaption));
+    gallery.append(primaryFigure);
+
+    if (project.architectureUrl) {
+      const secondaryFigure = make("figure", "dialog-figure");
+      addImage(secondaryFigure, project.architectureUrl, project.architectureAlt || `${project.title} system overview`, "dialog-image");
+      secondaryFigure.append(make("figcaption", "image-caption-static", "SYSTEM OVERVIEW"));
+      gallery.append(secondaryFigure);
+    }
+    dialogContent.append(gallery);
+
+    const details = make("div", "dialog-details");
+    details.append(make("p", "dialog-description", project.description));
+    if (project.role) {
+      const role = make("div", "role-note");
+      role.append(make("span", "card-kicker", "MY CONTRIBUTION"));
+      role.append(make("p", "", project.role));
+      details.append(role);
+    }
+    const tags = make("div", "project-tags dialog-tags");
+    (project.tags || []).forEach(tag => tags.append(make("span", "tag", tag)));
+    details.append(tags);
+    if (project.githubUrl) {
+      const links = make("div", "dialog-actions");
+      addExternalLink(links, project.githubUrl, "View source on GitHub ↗", "button button-primary");
+      details.append(links);
+    }
+    dialogContent.append(details);
+
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "open");
+  }
+
+  function renderSkills() {
+    if (!skillsRoot) return;
+    skillsRoot.replaceChildren();
+    (data.skills || []).forEach((group, index) => {
+      const card = make("article", "skill-card");
+      const top = make("div", "skill-card-top");
+      top.append(make("span", "skill-number", String(index + 1).padStart(2, "0")));
+      top.append(make("span", "skill-mark", "＋"));
+      card.append(top);
+      card.append(make("h3", "skill-title", group.group));
+      card.append(make("p", "skill-note", group.note || ""));
+      const chips = make("div", "skill-chips");
+      (group.items || []).forEach(item => chips.append(make("span", "skill-chip", item)));
+      card.append(chips);
+      skillsRoot.append(card);
     });
-
-    copy.append(actions);
   }
 
-  card.append(figure, copy);
-  return card;
-}
-
-function renderProjects(filter = "All") {
-  if (!projectsRoot || !data || !Array.isArray(data.projects)) return;
-
-  projectsRoot.replaceChildren();
-
-  const visibleProjects = data.projects.filter(
-    project => filter === "All" || project.category === filter
-  );
-
-  visibleProjects.forEach(project => {
-    projectsRoot.append(createProjectCard(project));
-  });
-
-  if (!visibleProjects.length) {
-    projectsRoot.append(
-      createElement("p", "No projects found in this category.", "empty-projects")
-    );
-  }
-}
-
-// Project category filters.
-document.querySelectorAll("[data-filter]").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll("[data-filter]").forEach(item => {
-      const isActive = item === button;
-      item.classList.toggle("active", isActive);
-      item.setAttribute("aria-pressed", String(isActive));
+  function renderCertificates() {
+    if (!certificatesRoot) return;
+    certificatesRoot.replaceChildren();
+    (data.certificates || []).forEach((certificate, index) => {
+      const item = make("article", `certificate-card${certificate.highlight ? " certificate-card--highlight" : ""}`);
+      item.append(make("span", "certificate-number", String(index + 1).padStart(2, "0")));
+      const copy = make("div", "certificate-copy");
+      copy.append(make("h3", "certificate-title", certificate.title));
+      copy.append(make("p", "certificate-issuer", certificate.issuer));
+      item.append(copy);
+      if (certificate.highlight) item.append(make("span", "certificate-badge", "NTI"));
+      certificatesRoot.append(item);
     });
+  }
 
-    renderProjects(button.dataset.filter);
+  // Project filters.
+  document.querySelectorAll("[data-filter]").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll("[data-filter]").forEach(other => {
+        const active = other === button;
+        other.classList.toggle("is-active", active);
+        other.setAttribute("aria-pressed", String(active));
+      });
+      renderProjects(button.dataset.filter);
+    });
   });
-});
 
-// Dynamic footer year and email address.
-const yearElement = document.querySelector("#year");
-if (yearElement) {
-  yearElement.textContent = new Date().getFullYear();
-}
+  // Mobile navigation.
+  const menuToggle = document.querySelector(".menu-toggle");
+  const mainNav = document.querySelector("#primary-nav");
+  if (menuToggle && mainNav) {
+    menuToggle.addEventListener("click", () => {
+      const expanded = menuToggle.getAttribute("aria-expanded") === "true";
+      menuToggle.setAttribute("aria-expanded", String(!expanded));
+      menuToggle.setAttribute("aria-label", expanded ? "Open navigation" : "Close navigation");
+      mainNav.classList.toggle("is-open", !expanded);
+    });
+    mainNav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.setAttribute("aria-label", "Open navigation");
+      mainNav.classList.remove("is-open");
+    }));
+  }
 
-const emailElement = document.querySelector("#email");
-if (emailElement && data && data.email) {
-  emailElement.textContent = `${data.email} ↗`;
-  emailElement.href = `mailto:${data.email}`;
-}
+  // Dialog controls.
+  document.querySelectorAll("[data-dialog-close]").forEach(button => {
+    button.addEventListener("click", () => dialog?.close());
+  });
+  if (dialog) {
+    dialog.addEventListener("click", event => {
+      if (event.target === dialog) dialog.close();
+    });
+  }
 
-renderProjects();
+  // Contact details and page metadata.
+  const emailLink = document.querySelector("#email-link");
+  if (emailLink && data.email) {
+    emailLink.href = `mailto:${data.email}`;
+    emailLink.textContent = `${data.email} ↗`;
+  }
+  const githubLink = document.querySelector("#github-link");
+  if (githubLink && data.github) githubLink.href = data.github;
+  const linkedinLink = document.querySelector("#linkedin-link");
+  if (linkedinLink && data.linkedin) linkedinLink.href = data.linkedin;
+  const year = document.querySelector("#year");
+  if (year) year.textContent = new Date().getFullYear();
+  const projectCount = document.querySelector("#project-count");
+  if (projectCount) projectCount.textContent = String(data.projects.length).padStart(2, "0");
+  const certificateCount = document.querySelector("#certificate-count");
+  if (certificateCount) certificateCount.textContent = String(data.certificates.length).padStart(2, "0");
+
+  renderProjects();
+  renderSkills();
+  renderCertificates();
+})();

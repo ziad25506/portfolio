@@ -3,154 +3,168 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta
-    name="description"
-    content="Ziad Bassem Gamil — AI & Software Engineer. Explore AI, machine learning, semantic web, software, database, and hardware projects."
-  >
+  <meta name="description" content="Ziad Bassem Gamil — Computer Science student exploring AI, machine learning, web application development, semantic web, and software systems.">
   <meta name="theme-color" content="#101410">
-  <title>Ziad Bassem Gamil — AI & Software Portfolio</title>
+  <meta property="og:title" content="Ziad Bassem Gamil | AI & Software Portfolio">
+  <meta property="og:description" content="Selected projects in AI, machine learning, web development, semantic web, and computer systems.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <title>Ziad Bassem Gamil | AI & Software Portfolio</title>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <header>
-    <a class="brand" href="#" aria-label="Ziad Bassem home">zb<span>.</span></a>
-    <nav aria-label="Main navigation">
-      <a href="#work">Work</a>
-      <a href="#about">About</a>
-      <a href="#learning">Learning</a>
-      <a href="#contact">Contact ↗</a>
-    </nav>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="#top" aria-label="Ziad Bassem home">
+        <span class="brand-mark">zb</span><span class="brand-period">.</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
+        <span></span><span></span>
+      </button>
+      <nav class="main-nav" id="primary-nav" aria-label="Main navigation">
+        <a href="#work">Projects</a>
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#learning">Certificates</a>
+        <a class="nav-contact" href="#contact">Let's connect <span>↗</span></a>
+      </nav>
+    </div>
   </header>
 
   <main id="main">
-    <section class="hero">
-      <div>
-        <p class="eyebrow"><span class="dot"></span> AI & SOFTWARE ENGINEER</p>
-        <h1>Curiosity.<br>Code.<br><em>Real projects.</em></h1>
-        <p class="intro">
-          I'm Ziad Bassem Gamil, an AI & Software Engineer exploring how
-          artificial intelligence and software can turn ideas into useful
-          experiences.
+    <section class="hero container" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot"></span> COMPUTER SCIENCE · AI & SOFTWARE DEVELOPMENT</p>
+        <h1>Ideas into<br><em>working software.</em></h1>
+        <p class="hero-lead">
+          I'm Ziad Bassem Gamil, a Computer Science student interested in building useful software across artificial intelligence, machine learning, and web application development.
         </p>
-        <div class="actions">
-          <a class="button" href="#work">Explore my work <span>↘</span></a>
-          <a class="textlink" href="assets/Ziad-Bassem-CV.pdf" target="_blank" rel="noopener">
-            View CV ↗
-          </a>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#work">Explore selected work <span>↘</span></a>
+          <a class="button button-quiet" href="assets/Ziad-Bassem-CV.pdf" target="_blank" rel="noopener noreferrer">View CV <span>↗</span></a>
         </div>
-        <p class="location">Giza, Egypt <span> / </span> Innovation University</p>
+        <div class="hero-meta">
+          <span><i></i> Giza, Egypt</span>
+          <span>Innovation University · 2024–2028</span>
+        </div>
       </div>
 
-      <div class="hero-art" aria-hidden="true">
-        <div class="orbit o1"></div>
-        <div class="orbit o2"></div>
-        <div class="orbit o3"></div>
-        <div class="core">Z<span>B</span></div>
-        <div class="code-tag t1">&lt;think /&gt;</div>
-        <div class="code-tag t2">build.learn.repeat()</div>
-        <div class="art-caption">CONNECTING IDEAS TO IMPLEMENTATION</div>
+      <div class="hero-visual" aria-label="Decorative visual representing AI, web development and software systems">
+        <div class="visual-head"><span>PERSONAL WORKSPACE</span><span class="visual-live"><i></i> ACTIVE</span></div>
+        <div class="orbit-stage">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="orbit orbit-three"></div>
+          <div class="orbit-node node-one">AI</div>
+          <div class="orbit-node node-two">WEB</div>
+          <div class="orbit-node node-three">SYS</div>
+          <div class="visual-core"><strong>zb<span>.</span></strong><small>BUILD · LEARN · REPEAT</small></div>
+        </div>
+        <div class="visual-code">
+          <p><span>01</span> machine_learning.explore()</p>
+          <p><span>02</span> web_apps.build()</p>
+          <p><span>03</span> systems.understand()</p>
+        </div>
+        <div class="visual-foot"><span>CONNECTING IDEAS TO IMPLEMENTATION</span><span>01 / 04</span></div>
       </div>
     </section>
 
-    <section id="work">
+    <section class="quick-stats container" aria-label="Portfolio highlights">
+      <div><strong id="project-count">08</strong><span>Selected projects</span></div>
+      <div><strong id="certificate-count">06</strong><span>Courses & certificates</span></div>
+      <div><strong>04</strong><span>Technical focus areas</span></div>
+      <div><strong>2024–28</strong><span>Computer Science</span></div>
+    </section>
+
+    <section class="section container" id="work">
       <div class="section-heading">
         <div>
           <p class="eyebrow">01 / SELECTED WORK</p>
-          <h2>Learning by building.</h2>
+          <h2>Learning by <em>building.</em></h2>
         </div>
-        <p>From intelligent applications<br>to the systems underneath.</p>
+        <p class="section-intro">A selection of projects across intelligent applications, web development, databases, and computer systems.</p>
       </div>
 
-      <div class="filters" role="group" aria-label="Filter projects">
-        <button class="active" data-filter="All" aria-pressed="true">All projects</button>
-        <button data-filter="Machine Learning" aria-pressed="false">Machine Learning</button>
-        <button data-filter="Artificial Intelligence" aria-pressed="false">AI</button>
-        <button data-filter="Software & Systems" aria-pressed="false">Software & Systems</button>
+      <div class="filters" role="group" aria-label="Filter projects by category">
+        <button class="filter-button is-active" type="button" data-filter="All" aria-pressed="true">All projects</button>
+        <button class="filter-button" type="button" data-filter="Machine Learning" aria-pressed="false">Machine Learning</button>
+        <button class="filter-button" type="button" data-filter="Artificial Intelligence" aria-pressed="false">Artificial Intelligence</button>
+        <button class="filter-button" type="button" data-filter="Software & Systems" aria-pressed="false">Software & Systems</button>
       </div>
 
-      <div id="projects" class="projects" aria-live="polite"></div>
-      <a class="textlink github" target="_blank" rel="noopener" href="https://github.com/ziad25506">
-        Explore my GitHub profile ↗
-      </a>
+      <div class="project-grid" id="projects" aria-live="polite"></div>
+      <div class="section-tail"><span>MORE CODE · MORE QUESTIONS · MORE TO BUILD</span><a class="text-link" href="https://github.com/ziad25506" target="_blank" rel="noopener noreferrer">Explore my GitHub profile ↗</a></div>
     </section>
 
-    <section id="about" class="about">
-      <div>
-        <p class="eyebrow">02 / A LITTLE ABOUT ME</p>
-        <h2>A builder.<br>A problem solver.<br><em>Always learning.</em></h2>
-      </div>
-      <div>
-        <p class="about-copy">
-          I'm studying Computer Science at Innovation University, with a focus
-          on Artificial Intelligence. My projects span AI, web development,
-          databases, and computer architecture.
-        </p>
-        <p>
-          I enjoy turning classroom concepts into working projects and learning
-          through collaboration. Alongside technical work, my experience in
-          operations and sales has helped me develop communication, teamwork,
-          and day-to-day problem-solving skills.
-        </p>
-        <div class="education">
-          <span>EDUCATION</span>
-          <h3>Bachelor of Computer Science</h3>
-          <p>Innovation University · 2024–2028</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="skills">
-      <p class="eyebrow">MY TOOLKIT</p>
-      <div class="skill-row">
-        <h3>Languages</h3>
-        <p>C++ <span>/</span> Python <span>/</span> SQL <span>/</span> MATLAB</p>
-      </div>
-      <div class="skill-row">
-        <h3>Tools</h3>
-        <p>Git & GitHub <span>/</span> Linux <span>/</span> MySQL <span>/</span> VS Code <span>/</span> Arduino <span>/</span> Cisco Packet Tracer</p>
-      </div>
-      <div class="skill-row">
-        <h3>Foundations</h3>
-        <p>OOP <span>/</span> Data Structures & Algorithms <span>/</span> Operating Systems <span>/</span> Networking <span>/</span> Machine Learning Fundamentals</p>
-      </div>
-    </section>
-
-    <section id="learning">
-      <div class="section-heading">
+    <section class="about-section" id="about">
+      <div class="container about-grid">
         <div>
-          <p class="eyebrow">03 / CONTINUOUS LEARNING</p>
-          <h2>Building the foundations.</h2>
+          <p class="eyebrow">02 / A LITTLE ABOUT ME</p>
+          <h2>A builder.<br>A problem solver.<br><em>Always learning.</em></h2>
         </div>
-        <p>Courses & certifications<br>listed in my CV.</p>
-      </div>
-
-      <div class="certificates">
-        <article><span>01</span><div><h3>CCNA: Introduction to Networks</h3><p>Cisco</p></div></article>
-        <article><span>02</span><div><h3>Introduction to Databases</h3><p>Oracle</p></div></article>
-        <article><span>03</span><div><h3>Operating System Fundamentals</h3><p>Red Hat</p></div></article>
-        <article><span>04</span><div><h3>Python for R Users</h3><p>DataCamp</p></div></article>
-        <article><span>05</span><div><h3>Introduction to Network Security</h3><p>MaharaTech</p></div></article>
+        <div class="about-copy">
+          <p class="about-lead">I'm studying Computer Science at Innovation University, with a focus on artificial intelligence and practical software development.</p>
+          <p>My work spans machine learning, web applications, semantic web technologies, databases, and computer architecture. I enjoy turning academic concepts into working projects, exploring how systems fit together, and collaborating with teams to bring ideas to life.</p>
+          <p>Alongside technical work, my experience in operations and sales has strengthened my communication, teamwork, and day-to-day problem-solving skills.</p>
+          <div class="education-card">
+            <span class="card-kicker">EDUCATION</span>
+            <div><h3>Bachelor of Computer Science</h3><p>Innovation University</p></div>
+            <strong>2024–2028</strong>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section id="contact" class="contact">
-      <p class="eyebrow">04 / LET'S CONNECT</p>
-      <h2>Good ideas start<br>with a <em>conversation.</em></h2>
-      <a id="email" class="email" href="mailto:ziad2552006@icloud.com">ziad2552006@icloud.com ↗</a>
-      <div class="socials">
-        <a href="https://github.com/ziad25506" target="_blank" rel="noopener">GitHub ↗</a>
-        <a href="https://www.linkedin.com/in/ziad-bassem-578714387" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <section class="section container" id="skills">
+      <div class="section-heading">
+        <div><p class="eyebrow">03 / MY TOOLKIT</p><h2>Tools for <em>making things work.</em></h2></div>
+        <p class="section-intro">A growing toolkit built through coursework, training, and hands-on projects.</p>
+      </div>
+      <div class="skills-grid" id="skills-grid"></div>
+    </section>
+
+    <section class="learning-section" id="learning">
+      <div class="container">
+        <div class="section-heading">
+          <div><p class="eyebrow">04 / CONTINUOUS LEARNING</p><h2>Building the <em>foundations.</em></h2></div>
+          <p class="section-intro">Courses and certificates that support my learning in software, networks, databases, operating systems, and machine learning.</p>
+        </div>
+        <div class="certificates-grid" id="certificates-grid"></div>
+      </div>
+    </section>
+
+    <section class="contact-section container" id="contact">
+      <div class="contact-panel">
+        <div>
+          <p class="eyebrow">05 / LET'S CONNECT</p>
+          <h2>Good ideas start<br>with a <em>conversation.</em></h2>
+          <p class="contact-note">Have a project, an opportunity, or an interesting problem to solve? I'd be glad to connect.</p>
+        </div>
+        <div class="contact-actions">
+          <a class="email-link" id="email-link" href="mailto:ziad2552006@icloud.com">ziad2552006@icloud.com ↗</a>
+          <div class="social-links">
+            <a id="github-link" href="https://github.com/ziad25506" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a id="linkedin-link" href="https://www.linkedin.com/in/ziad-bassem-578714387" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer>
-    <a class="brand" href="#">zb<span>.</span></a>
-    <p>Ziad Bassem Gamil · <span id="year"></span></p>
-    <a href="#">Back to top ↑</a>
+  <footer class="site-footer container">
+    <a class="brand" href="#top" aria-label="Back to top"><span class="brand-mark">zb</span><span class="brand-period">.</span></a>
+    <p>Designed & built by Ziad Bassem Gamil · <span id="year"></span></p>
+    <a class="back-top" href="#top">Back to top ↑</a>
   </footer>
+
+  <dialog class="project-dialog" id="project-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-panel">
+      <button class="dialog-close" type="button" data-dialog-close aria-label="Close project details">×</button>
+      <div id="dialog-content"></div>
+    </div>
+  </dialog>
 
   <script src="content.js"></script>
   <script src="app.js"></script>
