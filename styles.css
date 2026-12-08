@@ -5,3 +5,8 @@
 .project-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .project-link{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--green);border-radius:4px;color:var(--green);font-size:12px;font-weight:700;transition:background .2s,color .2s}
 .project-link:hover{background:var(--green);color:#15200e}
+
+
+.empty-projects{grid-column:1/-1;color:var(--muted);padding:28px 0}
+
+.image-fallback{min-height:220px;display:flex;align-items:center;justify-content:center;padding:24px;color:var(--muted);font-size:13px;text-align:center}
