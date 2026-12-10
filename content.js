@@ -58,6 +58,27 @@ window.PORTFOLIO = {
       featured: true
     },
     {
+      title: "ResQ AI",
+      category: "Artificial Intelligence",
+      label: "Hackathon team project · Arabic emergency response",
+      description: "An Arabic-first emergency operations room for Cairo. A citizen report written in Egyptian dialect becomes a structured incident, a risk score and a unit allocation plan, and no plan moves without a human supervisor approving it. Built as a working simulation, not a mockup.",
+      details: [
+        "In the first minutes of a large incident, someone has to decide which report to take first, which unit goes where, and why. That decision is usually made under pressure with scattered information, over phone calls and paper. ResQ AI puts those first minutes into one place as a simulated operations room for Cairo.",
+        "A report arrives as free text in Egyptian Arabic: في حريقة كبيرة في مصنع في مدينة نصر وفيه ناس محاصرة جوه والدخان مالي المكان. The intake stage pulls out the incident type, the location, the casualties and whether people are trapped, and anything it is not sure about is kept as a flagged uncertainty instead of being invented. A weighted risk score then ranks the incident into a priority level, and the interface shows the reasons behind that score rather than just the number.",
+        "The allocation stage matches each incident with the nearest available unit of the right kind, ambulance, fire truck or hospital bed, and shows the distance and an ETA estimate for every assignment along with the reason it was chosen. An audit pass then checks the finished plan for double-booked units, invalid assignments and shortages before it is proposed to anyone.",
+        "Nothing is dispatched automatically. The plan stops at a supervisor decision step and waits for a human to approve or reject it, and every action is written to a run log so the whole session can be reviewed afterwards.",
+        "The deployed build is a sequential pipeline behind a Python JSON API (reports, assignments, decision, operations) with a plain JavaScript front end and a Leaflet map of Cairo, running on Vercel. Report extraction runs through an LLM call with a rule-based local analyser as the fallback when the model is unavailable, which is what the public demo runs on today. The data is a simulation with 136 units and 9 hospitals, and the app says so on screen, so nobody mistakes it for a live emergency line.",
+        "Egypt's emergency response involves several agencies at once, ambulance, civil protection and hospitals, and the piece that is missing in the first minutes is a single ranked view of the same incident set that everyone can act on. That is the part this project tries to build."
+      ],
+      role: "Team project for the AI Summit 2026 hackathon. I helped build the agent pipeline and the user interface, and I put together the demo walkthrough and recorded the demo video.",
+      tags: ["Python", "Arabic NLP", "LLM extraction", "Risk scoring", "Resource allocation", "Leaflet", "JavaScript", "Human-in-the-loop", "Vercel"],
+      image: "assets/resq-ai-operations-room.webp",
+      imageAlt: "ResQ AI Cairo operations room in Arabic, showing active reports, critical cases, available units, a priority-ordered report list and a Cairo response map.",
+      imageCaption: "RESQ AI · CAIRO OPERATIONS ROOM",
+      liveUrl: "https://resq-ai-anas25-0601.vercel.app/",
+      featured: false
+    },
+    {
       title: "RescueRoute AI",
       category: "Artificial Intelligence",
       label: "AI search algorithms project",
