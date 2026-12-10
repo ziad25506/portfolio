@@ -68,6 +68,7 @@
     details.type = "button";
     details.addEventListener("click", () => openProject(project));
     actions.append(details);
+    if (project.liveUrl) addExternalLink(actions, project.liveUrl, "Live demo ↗", "project-source-link");
     if (project.githubUrl) addExternalLink(actions, project.githubUrl, "Source code ↗", "project-source-link");
     body.append(actions);
 
@@ -108,7 +109,8 @@
     dialogContent.append(gallery);
 
     const details = make("div", "dialog-details");
-    details.append(make("p", "dialog-description", project.description));
+    const paragraphs = project.details && project.details.length ? project.details : [project.description];
+    paragraphs.forEach(text => details.append(make("p", "dialog-description", text)));
     if (project.role) {
       const role = make("div", "role-note");
       role.append(make("span", "card-kicker", "MY CONTRIBUTION"));
@@ -118,9 +120,10 @@
     const tags = make("div", "project-tags dialog-tags");
     (project.tags || []).forEach(tag => tags.append(make("span", "tag", tag)));
     details.append(tags);
-    if (project.githubUrl) {
+    if (project.githubUrl || project.liveUrl) {
       const links = make("div", "dialog-actions");
-      addExternalLink(links, project.githubUrl, "View source on GitHub ↗", "button button-primary");
+      if (project.liveUrl) addExternalLink(links, project.liveUrl, "Open live demo ↗", "button button-primary");
+      if (project.githubUrl) addExternalLink(links, project.githubUrl, "View source on GitHub ↗", "button button-primary");
       details.append(links);
     }
     dialogContent.append(details);
