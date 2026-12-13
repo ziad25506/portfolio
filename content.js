@@ -95,7 +95,7 @@ window.PORTFOLIO = {
       ],
       role: "I built the application.",
       tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Framer Motion", "Supabase", "PostgreSQL", "Laravel", "PHP", "REST API", "Vercel"],
-      image: "assets/noorkids-child-dashboard.webp",
+      image: "assets/8-noorkids-dashboard.webp",
       imageAlt: "NoorKids child dashboard showing the child's day streak and XP, the recitation coach card and the five learning paths.",
       imageCaption: "NOORKIDS · CHILD DASHBOARD",
       githubUrl: "https://github.com/ziad25506/noorkids",
