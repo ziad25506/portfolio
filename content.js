@@ -79,6 +79,30 @@ window.PORTFOLIO = {
       featured: false
     },
     {
+      title: "NoorKids",
+      category: "Software & Systems",
+      label: "Full-stack web application · Islamic learning for children",
+      description: "A gamified Islamic-learning web app for children aged 5 to 12. Short lessons with vocalised Arabic text lead into quizzes graded on the server, and XP, levels, streaks and badges carry the child through five learning paths. Children, parents and admins each get their own view.",
+      details: [
+        "NoorKids teaches the basics of the deen to children between five and twelve, shaped as a game rather than a textbook. Every lesson follows the same cycle: the Arabic text vocalised and explained, an interactive card, a five-question quiz, then XP and a badge, with the parent able to follow the same progress from their own view.",
+        "The curriculum is five paths: Quran and recitation, salah, Ramadan and Eid, prophets and stories, and character. Twenty lessons hold a hundred multiple-choice questions, and each lesson carries the vocalised Arabic text, a transliteration, an English explanation and a challenge prompt. The paths and the progress inside each one are visible at a glance on the child's dashboard.",
+        "Quizzes are graded on the server. The client sends the answers, the API compares them with the stored correct answers, works out the score, the pass mark and the XP, and writes the level and the progress back to the database. The browser only displays what the server decided, so a score or an XP total cannot be set from the page.",
+        "The recitation coach is the part built for a child reading aloud. It picks short surahs, plays any word or the whole surah through the browser's Arabic speech synthesis, and listens through the Web Speech API. The verse and the recognised speech are normalised first, tashkeel, alef and hamza forms, ta marbuta, then compared word by word. Matched words are coloured, the child gets a one to three star rating and thirty XP, and a mode without a microphone still walks them through the words.",
+        "NoorBot answers questions inside the curriculum and only there. It goes through Gemini or OpenAI when a key is configured and falls back to a built-in set of written answers when one is not, so the demo never shows a dead assistant. Three roles sit over all of this: a child, a parent who adds a child and follows their progress, and an admin who manages paths, lessons and quizzes, with a guard in front of every protected route.",
+        "The front end is Next.js with the App Router, React and TypeScript, Tailwind for the design system and Framer Motion for the transitions, with the API routes in the same project for auth, paths, lessons, quizzes, child, parent, admin and NoorBot. The data sits in PostgreSQL on Supabase, reached through parameterised queries with node-postgres, and the deployed build runs on Vercel.",
+        "The repository also carries a complete second backend: a Laravel 11 / PHP 8.2 REST API with Sanctum tokens, Eloquent models, migrations, seeders, a feature and unit test suite and a Dockerfile. It is the server-side half of the coursework and ships with the source; the deployed application is the Next.js one.",
+        "The demo runs on seeded accounts for a child, a parent and an admin, so a visitor can switch between the three roles and walk the whole flow without registering."
+      ],
+      role: "I built the application.",
+      tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Framer Motion", "Supabase", "PostgreSQL", "Laravel", "PHP", "REST API", "Vercel"],
+      image: "assets/noorkids-child-dashboard.webp",
+      imageAlt: "NoorKids child dashboard showing the child's day streak and XP, the recitation coach card and the five learning paths.",
+      imageCaption: "NOORKIDS · CHILD DASHBOARD",
+      githubUrl: "https://github.com/ziad25506/noorkids",
+      liveUrl: "https://noorkids-sable.vercel.app/",
+      featured: false
+    },
+    {
       title: "RescueRoute AI",
       category: "Artificial Intelligence",
       label: "AI search algorithms project",
