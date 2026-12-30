@@ -1424,3 +1424,18 @@ body.is-locked { overflow: hidden; }
 .dialog-img { width: 100%; height: auto; }
 .dialog-actions .btn { justify-content: space-between; }
 
+
+/* Hero portrait ------------------------------------------------------------ */
+.hero-portrait {
+  display: block;
+  width: 128px;
+  height: 128px;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  border: 1px solid var(--line-strong);
+  object-fit: cover;
+  background: var(--panel);
+}
+@media (max-width: 640px) {
+  .hero-portrait { width: 88px; height: 88px; margin-bottom: 16px; border-radius: 12px; }
+}

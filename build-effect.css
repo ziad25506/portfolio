@@ -1,0 +1,96 @@
+/* ==========================================================================
+   First-visit "build" intro (homepage only).
+   Everything here is inert unless <html> carries .zb-build, which the small
+   inline script in index.html adds before paint. build-effect.js removes the
+   class when the intro ends, and index.html removes it again on a 3s failsafe,
+   so the real page can never stay hidden. With JavaScript off, nothing here
+   matches and the page is untouched.
+   ========================================================================== */
+
+html.zb-build .hero-title,
+html.zb-build .hero-panel,
+html.zb-build .hero-copy > .reveal { opacity: 0; }
+
+/* Intro layer -------------------------------------------------------------- */
+.zb-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout style;
+}
+
+/* Cursor pointers */
+.zb-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transition: transform 700ms cubic-bezier(.45, .05, .15, 1), opacity 300ms linear;
+  will-change: transform, opacity;
+}
+.zb-cursor.is-on { opacity: .92; }
+.zb-cursor.is-gone { opacity: 0; }
+.zb-cursor svg {
+  position: absolute;
+  left: -4px;
+  top: -2px;
+  display: block;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .55));
+}
+.zb-click {
+  position: absolute;
+  left: -13px;
+  top: -13px;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  opacity: 0;
+}
+@keyframes zb-ring {
+  from { transform: scale(.35); opacity: .8; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+
+/* Drawn rectangles */
+.zb-frame { position: absolute; opacity: 1; }
+.zb-edge {
+  position: absolute;
+  display: block;
+  background: rgba(201, 249, 77, .55);
+}
+.zb-edge.top { left: 0; top: 0; width: 100%; height: 1px; transform: scaleX(0); transform-origin: left center; }
+.zb-edge.right { right: 0; top: 0; width: 1px; height: 100%; transform: scaleY(0); transform-origin: center top; }
+.zb-edge.bottom { left: 0; bottom: 0; width: 100%; height: 1px; transform: scaleX(0); transform-origin: right center; }
+.zb-edge.left { left: 0; top: 0; width: 1px; height: 100%; transform: scaleY(0); transform-origin: center bottom; }
+
+/* Skip control */
+.zb-skip {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 250;
+  padding: 9px 16px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: rgba(7, 11, 8, .82);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: color .2s, border-color .2s;
+}
+.zb-skip:hover,
+.zb-skip:focus-visible { color: var(--lime); border-color: var(--lime); }
+
+@media (max-width: 640px) {
+  .zb-skip { right: 14px; bottom: 14px; padding: 8px 14px; }
+}
+
+html.zb-build .hero-portrait { opacity: 0; }

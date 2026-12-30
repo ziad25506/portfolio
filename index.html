@@ -14,6 +14,29 @@
   <link rel="preload" href="fonts/instrument-serif-italic-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="build-effect.css">
+  <script>
+    /* First-visit build intro: decides before paint whether it can run. The
+       stylesheet above hides the hero only while <html> has .zb-build, and this
+       failsafe removes that class after 3s if build-effect.js never takes over. */
+    (function () {
+      try {
+        var root = document.documentElement;
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (!/(\/|index\.html)$/.test(location.pathname)) return;
+        if (location.hash && location.hash !== "#top") return;
+        if (document.hidden) return;
+        if (sessionStorage.getItem("zb-intro-v1")) return;
+        sessionStorage.setItem("zb-intro-v1", "1");
+        root.className += " zb-build";
+        window.__zbIntroFailsafe = window.setTimeout(function () {
+          window.__zbIntroFailed = true;
+          root.className = (root.className || "").replace(/\bzb-build\b/g, " ").replace(/\s+/g, " ").trim();
+          if (window.__zbIntroAbort) window.__zbIntroAbort();
+        }, 3000);
+      } catch (error) { /* no storage, no intro */ }
+    })();
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -42,6 +65,7 @@
     <section class="hero" id="top">
       <div class="hero-inner">
         <div class="hero-copy">
+          <img class="hero-portrait" src="assets/hero-portrait.webp" alt="Portrait of Ziad Bassem Gamil" width="128" height="128" decoding="async">
           <p class="eyebrow reveal"><span class="pulse"></span> Computer Science · AI &amp; software development</p>
           <h1 class="hero-title">
             <span class="line"><span>Ideas into</span></span>
@@ -223,5 +247,6 @@
 
   <script src="content.js"></script>
   <script src="app.js"></script>
+  <script src="build-effect.js"></script>
 </body>
 </html>
