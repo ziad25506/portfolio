@@ -814,8 +814,16 @@
     }
   }
 
+  /* a reload always starts at the top and plays, whatever scroll position or
+     section hash the browser carried over; a fresh visit keeps its anchor */
+  var reloaded = false;
+  try { reloaded = (performance.getEntriesByType("navigation")[0] || {}).type === "reload"; } catch (error) {}
+  if (reloaded || (window.scrollY > 4 && !location.hash)) {
+    window.scrollTo(0, 0);
+  }
+
   /* the hero builds now unless the page opened scrolled or in a hidden tab */
-  if (window.scrollY > 4 || document.hidden) {
+  if (window.scrollY > 4 || (location.hash && location.hash !== "#top" && !reloaded) || document.hidden) {
     unbuild();
     disarm();
   } else {

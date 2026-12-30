@@ -22,9 +22,15 @@
     (function () {
       try {
         var root = document.documentElement;
+        /* a reload must start at the top, or the browser's restored scroll
+           position leaves the hero off-screen and nothing plays */
+        try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (error) {}
+        var reloaded = false;
+        try { reloaded = (performance.getEntriesByType("navigation")[0] || {}).type === "reload"; } catch (error) {}
         if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         if (!/(\/|index\.html)$/.test(location.pathname)) return;
-        if (location.hash && location.hash !== "#top") return;
+        /* a refresh plays again even if the address still carries a section hash */
+        if (location.hash && location.hash !== "#top" && !reloaded) return;
         if (document.hidden) return;
         root.className += " zb-build";
         window.__zbIntroFailsafe = window.setTimeout(function () {
