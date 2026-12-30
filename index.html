@@ -16,9 +16,9 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="build-effect.css">
   <script>
-    /* First-visit build intro: decides before paint whether it can run. The
-       stylesheet above hides the hero only while <html> has .zb-build, and this
-       failsafe removes that class after 3s if build-effect.js never takes over. */
+    /* Build intro: decides before paint whether it can run. The stylesheet above
+       hides the hero only while <html> has .zb-build, and this failsafe removes
+       that class after 3s if build-effect.js never takes over. */
     (function () {
       try {
         var root = document.documentElement;
@@ -26,8 +26,6 @@
         if (!/(\/|index\.html)$/.test(location.pathname)) return;
         if (location.hash && location.hash !== "#top") return;
         if (document.hidden) return;
-        if (sessionStorage.getItem("zb-intro-v1")) return;
-        sessionStorage.setItem("zb-intro-v1", "1");
         root.className += " zb-build";
         window.__zbIntroFailsafe = window.setTimeout(function () {
           window.__zbIntroFailed = true;

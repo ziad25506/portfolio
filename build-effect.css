@@ -12,13 +12,17 @@ html.zb-build .hero-panel,
 html.zb-build .hero-copy > .reveal { opacity: 0; }
 
 /* Intro layer -------------------------------------------------------------- */
+/* anchored to the document so drawn frames and cursors scroll with the content
+   they are working on */
 .zb-layer {
-  position: fixed;
-  inset: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
   z-index: 150;
-  overflow: hidden;
+  overflow: visible;
   pointer-events: none;
-  contain: layout style;
 }
 
 /* Cursor pointers */
