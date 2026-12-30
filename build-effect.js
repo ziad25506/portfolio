@@ -3,8 +3,9 @@
 
    Every page load the hero assembles itself, then each section below builds the
    first time it scrolls into view: cursor pointers draw a frame, type the
-   heading, place the images and pop the cards in, then gather around the
-   visitor's pointer and leave. Fast scrolling or landing mid-page shows
+   heading, place the images and pop the cards in. Sections end with the cursors
+   gathering around the visitor's pointer; the hero ends with them orbiting the
+   portrait twice before they fade. Fast scrolling or landing mid-page shows
    sections already finished.
 
    Safety:
@@ -40,9 +41,9 @@
   if (reduce || !hero || !panel || !heroTitle || !indexList) { unbuild(); return; }
 
   var EASE = "cubic-bezier(.19,1,.22,1)";
-  var HERO_SCALE = 1.12;
-  var HERO_WATCHDOG = 9600;
-  var SECTION_WATCHDOG = 5600;
+  var HERO_SCALE = 1;
+  var HERO_WATCHDOG = 15000;      /* a ceiling, never the timing */
+  var SECTION_WATCHDOG = 6500;
   var FAST_SCROLL = 1500;              // px/s; above this, sections just appear
 
   var builds = [];
@@ -118,6 +119,7 @@
       keep: [],
       overlay: null,
       cursors: [],
+      orbitRaf: null,
       finished: false,
       watchdog: window.setTimeout(function () { finishBuild(b); }, watchdogMs)
     };
@@ -319,6 +321,7 @@
     if (b.overlay && b.overlay.parentNode) b.overlay.parentNode.removeChild(b.overlay);
     b.overlay = null;
     b.cursors.length = 0;
+    if (b.orbitRaf) { window.cancelAnimationFrame(b.orbitRaf); b.orbitRaf = null; }
 
     var index = builds.indexOf(b);
     if (index !== -1) builds.splice(index, 1);
@@ -407,6 +410,98 @@
     }, fadeDelay);
   }
 
+  /* the hero ends with the cursors circling the portrait: fly to the ring,
+     two turns on a slightly tilted ellipse, then fade out together */
+  function arcLengths(rx, ry) {
+    var steps = 240, table = [0], total = 0, px = rx, py = 0;
+    for (var i = 1; i <= steps; i++) {
+      var a = (i / steps) * Math.PI * 2;
+      var x = Math.cos(a) * rx, y = Math.sin(a) * ry;
+      total += Math.sqrt((x - px) * (x - px) + (y - py) * (y - py));
+      table.push(total);
+      px = x; py = y;
+    }
+    return { table: table, total: total, steps: steps };
+  }
+
+  function angleAtArc(arc, fraction) {
+    var target = ((fraction % 1) + 1) % 1 * arc.total;
+    var lo = 0, hi = arc.steps;
+    while (lo < hi) {
+      var mid = (lo + hi) >> 1;
+      if (arc.table[mid] < target) lo = mid + 1; else hi = mid;
+    }
+    var i = Math.max(lo, 1);
+    var span = arc.table[i] - arc.table[i - 1] || 1;
+    var f = (target - arc.table[i - 1]) / span;
+    return ((i - 1 + f) / arc.steps) * Math.PI * 2;
+  }
+
+  function orbitPortrait(b, startDelay, turns, duration) {
+    var fly = 700;
+    var head = -10;                       /* centre the 20px glyph on its point */
+
+    later(b, function () {
+      if (!portrait) return;
+      var rect = docRect(portrait.getBoundingClientRect());
+      var cx = rect.left + rect.width / 2;
+      var cy = rect.top + rect.height / 2;
+      /* a ring just outside the portrait, scaled down if the screen is too
+         small for it, so it never runs off the edge or over the name */
+      var rx = rect.width / 2 + 24;
+      var ry = rect.height / 2 + 6;
+      var roomX = Math.min(cx - 12, window.innerWidth - cx - 12);
+      var roomY = Math.min(cy - 8, window.innerHeight - cy - 8);
+      var k = Math.min(1, roomX / rx, roomY / ry);
+      rx *= k; ry *= k;
+      var tilt = -0.21;                   /* about -12deg, so it reads as an orbit */
+      var cosT = Math.cos(tilt), sinT = Math.sin(tilt);
+      var n = Math.max(b.cursors.length, 1);
+      var arc = arcLengths(rx, ry);
+
+      /* even spacing by distance travelled, not by raw angle, so the ring
+         looks evenly spread on a flattened ellipse */
+      function pointAt(i, p) {
+        var angle = angleAtArc(arc, (i / n + p * turns) % 1);
+        var ox = Math.cos(angle) * rx;
+        var oy = Math.sin(angle) * ry;
+        return { x: cx + ox * cosT - oy * sinT, y: cy + ox * sinT + oy * cosT };
+      }
+
+      b.cursors.forEach(function (el, i) {
+        var start = pointAt(i, 0);
+        moveTo(b, el, start.x + head, start.y + head, fly);
+      });
+
+      later(b, function () {
+        var startedAt = null;
+        b.cursors.forEach(function (el) { el.style.transition = "none"; });
+        function frame(now) {
+          if (b.finished) return;
+          if (startedAt === null) startedAt = now;
+          var p = Math.min((now - startedAt) / duration, 1);
+          b.cursors.forEach(function (el, i) {
+            var q = pointAt(i, p);
+            el.style.transform = "translate3d(" + Math.round(q.x + head) + "px," +
+              Math.round(q.y + head) + "px,0)";
+          });
+          b.orbitRaf = p < 1 ? window.requestAnimationFrame(frame) : null;
+        }
+        b.orbitRaf = window.requestAnimationFrame(frame);
+      }, fly);
+    }, startDelay);
+
+    later(b, function () {
+      if (b.orbitRaf) { window.cancelAnimationFrame(b.orbitRaf); b.orbitRaf = null; }
+      b.cursors.forEach(function (el) {
+        el.style.transition = "opacity 350ms linear";
+        el.classList.add("is-gone");
+      });
+    }, startDelay + fly + duration);
+
+    later(b, function () { finishBuild(b); }, startDelay + fly + duration + 380);
+  }
+
   /* ------------------------------------------------------------ hero build */
   function buildHero() {
     var b = makeBuild(hero, HERO_SCALE, HERO_WATCHDOG);
@@ -441,61 +536,61 @@
       var el = makeCursor(b, color);
       el.style.transform = "translate3d(" + Math.round(viewportW * (0.18 + i * 0.16) + scrollX) + "px," +
         Math.round(viewportH * (0.62 + (i % 2) * 0.1) + scrollY) + "px,0)";
-      later(b, function () { el.classList.add("is-on"); }, 40 + i * 70);
+      later(b, function () { el.classList.add("is-on"); }, 60 + i * 90);
     });
 
     /* 1. one cursor draws the panel outline */
     later(b, function () {
-      moveTo(b, b.cursors[0], panelRect.left - 6, panelRect.top - 6, 620);
-    }, 300);
+      moveTo(b, b.cursors[0], panelRect.left - 6, panelRect.top - 6, 900);
+    }, 500);
 
     if (panelInView) {
-      later(b, function () { drawFrame(b, panelRect, 200, 800); }, 720);
-      later(b, function () { play(b, panel, 0, 360); }, 1530);
+      later(b, function () { drawFrame(b, panelRect, 300, 1500); }, 1250);
+      later(b, function () { play(b, panel, 0, 480); }, 2200);
 
       /* 2. the preview image is placed */
       later(b, function () {
         moveTo(b, b.cursors[2], stageRect.left + stageRect.width / 2 - 40,
-          stageRect.top + stageRect.height / 2 - 20, 560);
-      }, 1650);
+          stageRect.top + stageRect.height / 2 - 20, 700);
+      }, 2350);
 
-      later(b, function () { drawFrame(b, stageRect, 160, 640); }, 1750);
-      later(b, function () { clickAt(b.cursors[2]); }, 2050);
+      later(b, function () { drawFrame(b, stageRect, 240, 1400); }, 2450);
+      later(b, function () { clickAt(b.cursors[2]); }, 2900);
 
       later(b, function () {
         play(b, stage, 0, 520);
         var top = panel.querySelector(".panel-top");
-        if (top) play(b, top, 40, 420);
-      }, 2150);
+        if (top) play(b, top, 60, 460);
+      }, 3000);
 
       /* 3. the project index pops in */
       var rows = [].slice.call(indexList.children);
       if (rowsInView) {
         later(b, function () {
           rows.forEach(function (row, i) {
-            play(b, row, i * 60, 340);
+            play(b, row, i * 110, 360);
             if (i % 3 === 1) {
               var rect = docRect(row.getBoundingClientRect());
               moveTo(b, b.cursors[3], rect.left + 60, rect.top + 8, 380);
             }
           });
-        }, 2450);
+        }, 3250);
       } else {
         later(b, function () {
-          rows.forEach(function (row) { play(b, row, 0, 300); });
-        }, 2350);
+          rows.forEach(function (row) { play(b, row, 0, 340); });
+        }, 3100);
       }
 
       later(b, function () {
         var note = panel.querySelector(".panel-note");
-        if (note) play(b, note, 0, 400);
-      }, 3250);
+        if (note) play(b, note, 0, 440);
+      }, 4300);
     } else {
       later(b, function () {
         play(b, panel, 0, 320);
         [].slice.call(panel.querySelectorAll(".panel-top, .panel-stage, .index-list li, .panel-note"))
-          .forEach(function (el) { play(b, el, 60, 400); });
-      }, 1450);
+          .forEach(function (el) { play(b, el, 80, 440); });
+      }, 2200);
     }
 
     /* 4. the portrait is placed, then the heading is typed */
@@ -503,34 +598,33 @@
       var portraitRect = docRect(portrait.getBoundingClientRect());
       later(b, function () {
         moveTo(b, b.cursors[1], portraitRect.left + portraitRect.width / 2 - 26,
-          portraitRect.top + portraitRect.height / 2 + 6, 520);
-      }, 950);
+          portraitRect.top + portraitRect.height / 2 + 6, 800);
+      }, 1300);
 
       later(b, function () {
         clickAt(b.cursors[1]);
-        play(b, portrait, 0, 460);
-      }, 1180);
+        play(b, portrait, 0, 520);
+      }, 1900);
     }
 
     later(b, function () {
       moveTo(b, b.cursors[1], titleRect.left + titleRect.width * 0.3,
-        titleRect.top + titleRect.height / 2, 600);
-    }, 1450);
+        titleRect.top + titleRect.height / 2, 700);
+    }, 4450);
 
     later(b, function () {
       heroTitle.style.opacity = "1";
-      var typing = typeParts(heroParts, 26);
+      var typing = typeParts(heroParts, 48);
       later(b, function () { clickAt(b.cursors[1]); }, typing);
-    }, 1720);
+    }, 4700);
 
     /* 5. the copy fills in */
     later(b, function () {
-      copyItems.forEach(function (el, i) { play(b, el, i * 90, 480); });
-    }, 2950);
+      copyItems.forEach(function (el, i) { play(b, el, i * 160, 520); });
+    }, 6250);
 
-    /* 6. the cursors gather around the visitor and leave */
-    converge(b, 3800, 4600);
-    later(b, function () { finishBuild(b); }, 5050);
+    /* 6. the cursors circle the portrait, then leave */
+    orbitPortrait(b, 6900, 2, 1800);
   }
 
   /* --------------------------------------------------------- section build */
@@ -568,54 +662,54 @@
     var c = makeCursor(b, CURSOR_COLORS[1]);
     a.style.transform = "translate3d(" + Math.round(leftX) + "px," + Math.round(startY) + "px,0)";
     c.style.transform = "translate3d(" + Math.round(rightX) + "px," + Math.round(startY + 40) + "px,0)";
-    later(b, function () { a.classList.add("is-on"); }, 30);
-    later(b, function () { c.classList.add("is-on"); }, 110);
+    later(b, function () { a.classList.add("is-on"); }, 60);
+    later(b, function () { c.classList.add("is-on"); }, 200);
 
     /* a cursor draws a frame around the first thing that gets placed */
     if (frameEl) {
       var frameRect = docRect(frameEl.getBoundingClientRect());
       later(b, function () {
-        moveTo(b, c, frameRect.left + frameRect.width * 0.5, frameRect.top - 6, 460);
-      }, 100);
-      later(b, function () { drawFrame(b, frameRect, 120, 620); }, 260);
+        moveTo(b, c, frameRect.left + frameRect.width * 0.5, frameRect.top - 6, 620);
+      }, 200);
+      later(b, function () { drawFrame(b, frameRect, 200, 1500); }, 450);
     }
 
     /* the heading is typed */
     if (title && parts && parts.length) {
       var titleRect = docRect(title.getBoundingClientRect());
       later(b, function () {
-        moveTo(b, a, titleRect.left + Math.min(titleRect.width * 0.3, 220), titleRect.top + 18, 460);
-      }, 120);
+        moveTo(b, a, titleRect.left + Math.min(titleRect.width * 0.3, 220), titleRect.top + 18, 620);
+      }, 250);
 
       later(b, function () {
         title.style.opacity = "1";
-        var typing = typeParts(parts, 16);
+        var typing = typeParts(parts, 30);
         later(b, function () { clickAt(a); }, typing);
-      }, 520);
+      }, 900);
     }
 
     /* the supporting copy */
     if (lead.length) {
       later(b, function () {
-        lead.forEach(function (el, i) { play(b, el, i * 70, 420); });
-      }, 640);
+        lead.forEach(function (el, i) { play(b, el, i * 110, 480); });
+      }, 1150);
     }
 
     /* the cards and rows */
     if (items.length) {
       later(b, function () {
         items.forEach(function (el, i) {
-          play(b, el, i * 45, 320);
+          play(b, el, i * 80, 380);
           if (i % 2 === 0 && i < 8) {
             var box = docRect(el.getBoundingClientRect());
-            moveTo(b, c, box.left + Math.min(box.width * 0.5, 220), box.top + 24, 300);
+            moveTo(b, c, box.left + Math.min(box.width * 0.5, 220), box.top + 24, 380);
           }
         });
-      }, 820);
+      }, 1450);
     }
 
-    converge(b, 1750, 2250);
-    later(b, function () { finishBuild(b); }, 2700);
+    converge(b, 2900, 3400);
+    later(b, function () { finishBuild(b); }, 3950);
   }
 
   /* --------------------------------------------------------------- scroll */
